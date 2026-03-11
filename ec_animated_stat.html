@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Animated Stat Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700;900&family=DM+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0C1F3F;--red:#C41E1E;--gold:#9B7B3A;--cream:#F0EBE2;--white:#FDFAF5}
+
+body{background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;font-family:'DM Mono',monospace}
+
+.page-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:10px;text-align:center}
+.page-sub{font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;color:rgba(255,255,255,.35);margin-bottom:32px;text-align:center}
+
+/* CARD */
+.card{
+  width:540px;max-width:100%;
+  aspect-ratio:1080/1080;
+  background:var(--navy);
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);
+}
+
+/* Grain */
+.card::before{
+  content:'';
+  position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:10;opacity:.6;
+}
+
+/* Ghost background number */
+.bg-num{
+  position:absolute;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:900;
+  font-size:360px;
+  color:rgba(255,255,255,.04);
+  line-height:1;
+  bottom:-40px;right:-20px;
+  letter-spacing:-10px;
+  z-index:0;
+  animation:bgReveal 1.2s cubic-bezier(.4,0,.2,1) .3s both;
+}
+
+@keyframes bgReveal{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+
+/* Red accent bar — left */
+.accent-bar{
+  position:absolute;
+  left:0;top:0;bottom:0;width:6px;
+  background:var(--red);
+  z-index:5;
+  transform-origin:top;
+  animation:barGrow .6s cubic-bezier(.4,0,.2,1) .1s both;
+}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* Top rule */
+.top-rule{
+  position:absolute;
+  top:48px;left:48px;right:48px;
+  height:1px;
+  background:rgba(255,255,255,.12);
+  z-index:5;
+  transform-origin:left;
+  animation:ruleGrow .8s cubic-bezier(.4,0,.2,1) .4s both;
+}
+@keyframes ruleGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Bottom rule */
+.bot-rule{
+  position:absolute;
+  bottom:48px;left:48px;right:48px;
+  height:1px;
+  background:rgba(255,255,255,.12);
+  z-index:5;
+  transform-origin:left;
+  animation:ruleGrow .8s cubic-bezier(.4,0,.2,1) .5s both;
+}
+
+/* Content */
+.content{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:space-between;
+  padding:68px 52px 68px 60px;
+  z-index:6;
+}
+
+/* Top label */
+.top-label{
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);
+  display:flex;align-items:center;gap:12px;
+  animation:fadeUp .6s ease .6s both;
+}
+.top-label::before{content:'';width:24px;height:1px;background:var(--gold)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Center stat */
+.center{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+.pre-label{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-style:italic;
+  color:rgba(255,255,255,.45);
+  margin-bottom:8px;
+  animation:fadeUp .6s ease .8s both;
+}
+
+.big-num{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:900;
+  font-size:160px;
+  color:#fff;
+  line-height:.88;
+  letter-spacing:-4px;
+  animation:numReveal 1s cubic-bezier(.4,0,.2,1) .9s both;
+}
+@keyframes numReveal{
+  from{opacity:0;transform:translateY(40px) scale(.95);clip-path:inset(0 0 100% 0)}
+  to{opacity:1;transform:translateY(0) scale(1);clip-path:inset(0 0 0% 0)}
+}
+
+.big-unit{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:300;
+  font-size:52px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.55);
+  margin-top:-8px;
+  animation:fadeUp .6s ease 1.2s both;
+}
+
+.descriptor{
+  font-family:'DM Mono',monospace;
+  font-size:13px;letter-spacing:.04em;
+  color:rgba(255,255,255,.65);
+  line-height:1.55;
+  max-width:340px;
+  margin-top:24px;
+  border-left:2px solid var(--red);
+  padding-left:16px;
+  animation:fadeUp .6s ease 1.4s both;
+}
+
+/* Counter animation (JS) */
+.counter-num{display:inline}
+
+/* Bottom row */
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;animation:fadeUp .6s ease 1.6s both}
+
+.source-txt{
+  font-size:10px;letter-spacing:.08em;
+  color:rgba(255,255,255,.3);
+  line-height:1.5;
+}
+
+.branding{text-align:right}
+.brand-name{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;font-size:16px;
+  letter-spacing:.05em;text-transform:uppercase;
+  color:rgba(255,255,255,.8);
+}
+.brand-handle{
+  font-size:10px;letter-spacing:.06em;
+  color:rgba(255,255,255,.35);
+}
+
+/* Red highlight on number */
+.red{color:var(--red)}
+
+/* REPLAY BUTTON */
+.replay{
+  margin-top:20px;
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.4);
+  cursor:pointer;
+  border:1px solid rgba(255,255,255,.15);
+  padding:8px 20px;
+  transition:color .2s,border-color .2s;
+  background:none;
+}
+.replay:hover{color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.4)}
+
+.note{
+  margin-top:16px;
+  font-size:10px;letter-spacing:.06em;
+  color:rgba(255,255,255,.22);
+  text-align:center;
+  max-width:540px;
+  line-height:1.7;
+}
+</style>
+</head>
+<body>
+
+<div class="page-label">Digital Sample · Animated Stat Card</div>
+<div class="page-sub">10-second motion graphic · Social media / video format</div>
+
+<div class="card" id="card">
+  <div class="bg-num">3.3</div>
+  <div class="accent-bar"></div>
+  <div class="top-rule"></div>
+  <div class="bot-rule"></div>
+
+  <div class="content">
+    <div class="top-label">House Energy &amp; Commerce · Democrats</div>
+
+    <div class="center">
+      <div class="pre-label">Americans rationing insulin</div>
+      <div class="big-num"><span class="counter-num" id="counter">3.3</span><span class="red">M</span></div>
+      <div class="big-unit">Million</div>
+      <div class="descriptor">
+        skip or reduce insulin doses each year because they <strong style="color:#fff">cannot afford</strong> the cost — even as Big Pharma posts record profits.
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="source-txt">Source: CDC National Health<br/>Interview Survey, 2025</div>
+      <div class="branding">
+        <div class="brand-name">E&amp;C Democrats</div>
+        <div class="brand-handle">@EnergyCommerceDems</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="replay" onclick="replay()">↺ &nbsp;Replay Animation</button>
+
+<div class="note">Open this file in a browser and screen-record to capture as video.<br/>Designed for Instagram Reels, X video, and Facebook video formats.</div>
+
+<script>
+function animateCounter(el, from, to, duration) {
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const ease = p < .5 ? 2*p*p : -1+(4-2*p)*p;
+    const val = from + (to - from) * ease;
+    el.textContent = val.toFixed(1);
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = to.toFixed(1);
+  }
+  requestAnimationFrame(step);
+}
+
+const counterEl = document.getElementById('counter');
+setTimeout(() => animateCounter(counterEl, 0, 3.3, 1200), 900);
+
+function replay() {
+  const card = document.getElementById('card');
+  card.style.animation = 'none';
+  const els = card.querySelectorAll('[style*="animation"], .bg-num, .accent-bar, .top-rule, .bot-rule, .top-label, .pre-label, .big-num, .big-unit, .descriptor, .bottom');
+  // Force reflow
+  void card.offsetWidth;
+  // Clone and replace
+  const clone = card.cloneNode(true);
+  card.parentNode.replaceChild(clone, card);
+  // Re-run counter
+  const newCounter = clone.querySelector('#counter');
+  if (newCounter) {
+    newCounter.textContent = '0.0';
+    setTimeout(() => animateCounter(newCounter, 0, 3.3, 1200), 900);
+  }
+  // Re-attach replay
+  document.querySelector('.replay').onclick = replay;
+}
+</script>
+</body>
+</html>
